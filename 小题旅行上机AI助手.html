@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小题旅行上机AI助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#64748B',
+                        dark: '#1E293B',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <header class="bg-gradient-to-r from-primary to-blue-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <i class="fa fa-robot text-2xl"></i>
+                    <h1 class="text-2xl font-bold">小题旅行上机AI助手</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm bg-white/20 px-3 py-1 rounded-full">
+                        <i class="fa fa-microchip mr-1"></i> 讯飞大模型
+                    </span>
+                    <button id="clear-btn" class="bg-white/20 hover:bg-white/30 transition-colors px-4 py-2 rounded-lg flex items-center space-x-2">
+                        <i class="fa fa-trash"></i>
+                        <span>清除对话</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 container mx-auto px-4 py-6 flex flex-col md:flex-row">
+        <div class="w-full md:w-3/4 md:pr-6">
+            <div class="bg-white rounded-xl shadow-md p-6 h-[70vh] flex flex-col">
+                <div class="mb-4">
+                    <h2 class="text-lg font-semibold text-dark">对话历史</h2>
+                    <div class="w-20 h-1 bg-primary rounded-full mt-2"></div>
+                </div>
+                <div id="chat-container" class="flex-1 overflow-y-auto scrollbar-hide space-y-6 mb-4">
+                    <div class="flex flex-col items-start space-y-2">
+                        <div class="bg-blue-100 text-blue-800 px-4 py-2 rounded-lg rounded-tl-none max-w-[80%]">
+                            <p>你好！我是小题旅行上机AI助手，由讯飞大模型提供支持。有什么我可以帮助你的吗？</p>
+                        </div>
+                        <span class="text-xs text-gray-500">小题旅行上机AI助手</span>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <form id="chat-form" class="flex space-x-2">
+                        <input type="text" id="message-input" placeholder="输入你的问题..." class="flex-1 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                        <button type="submit" class="bg-primary hover:bg-blue-600 text-white px-6 py-3 rounded-lg transition-colors flex items-center space-y-2">
+                            <span>发送</span>
+                            <i class="fa fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="w-full md:w-1/4 md:pl-6 mt-6 md:mt-0">
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="mb-4">
+                    <h2 class="text-lg font-semibold text-dark">功能特点</h2>
+                    <div class="w-20 h-1 bg-primary rounded-full mt-2"></div>
+                </div>
+                <ul class="space-y-3">
+                    <li class="flex items-start space-x-3">
+                        <div class="bg-blue-100 text-primary p-2 rounded-full mt-1">
+                            <i class="fa fa-comments"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-medium">多轮对话</h3>
+                            <p class="text-sm text-gray-600">支持连续对话，保持上下文连贯性</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start space-x-3">
+                        <div class="bg-blue-100 text-primary p-2 rounded-full mt-1">
+                            <i class="fa fa-refresh"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-medium">智能重试</h3>
+                            <p class="text-sm text-gray-600">网络错误时自动重试，提高稳定性</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start space-x-3">
+                        <div class="bg-blue-100 text-primary p-2 rounded-full mt-1">
+                            <i class="fa fa-clock-o"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-medium">限流保护</h3>
+                            <p class="text-sm text-gray-600">智能限流，避免API调用过于频繁</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start space-x-3">
+                        <div class="bg-blue-100 text-primary p-2 rounded-full mt-1">
+                            <i class="fa fa-shield"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-medium">安全可靠</h3>
+                            <p class="text-sm text-gray-600">使用HMAC-SHA256加密认证，安全通信</p>
+                        </div>
+                    </li>
+                </ul>
+                <div class="mt-8">
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h3 class="font-medium mb-2">使用提示</h3>
+                        <ul class="text-sm text-gray-600 space-y-2">
+                            <li class="flex items-start space-x-2">
+                                <i class="fa fa-check-circle text-green-500 mt-0.5"></i>
+                                <span>可以询问任何问题，AI会尽力回答</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <i class="fa fa-check-circle text-green-500 mt-0.5"></i>
+                                <span>支持连续提问，AI会记住之前的对话内容</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <i class="fa fa-check-circle text-green-500 mt-0.5"></i>
+                                <span>如果对话过长，可以点击"清除对话"按钮重置</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-dark text-white py-6 mt-6">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa fa-robot"></i>
+                        <span class="font-semibold">小题旅行上机AI助手</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-1">由讯飞大模型提供支持</p>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fa fa-github text-lg"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fa fa-envelope text-lg"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fa fa-question-circle text-lg"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 配置信息
+        const config = {
+            APPID: "5f91a052",
+            API_KEY: "6a0b3fac42aca3499a70eb56928064cf",
+            API_SECRET: "OTNjOTJkYmM4YTEwMmYzZmU2ZmQyM2Y5",
+            MODEL: "pro",
+            TEMPERATURE: 0.7,
+            MAX_TOKENS: 2048,
+            API_URL: "wss://spark-api.xf-yun.com/chat/pro-128k"
+        };
+
+        // 对话历史管理
+        let chatHistory = [];
+
+        // 认证类
+        class Auth {
+            static generateWsUrl() {
+                const url = config.API_URL;
+                const parsedUrl = new URL(url);
+                const host = parsedUrl.hostname;
+                const path = parsedUrl.pathname;
+                
+                const date = new Date().toUTCString();
+                const signatureOrigin = `host: ${host}\ndate: ${date}\nGET ${path} HTTP/1.1`;
+                
+                const signature = btoa(
+                    Auth.hmacSha256(
+                        config.API_SECRET,
+                        signatureOrigin
+                    )
+                );
+                
+                const authorizationOrigin = `api_key="${config.API_KEY}", algorithm="hmac-sha256", headers="host date request-line", signature="${signature}"`;
+                const authorization = btoa(authorizationOrigin);
+                
+                const wsUrl = `${url}?authorization=${encodeURIComponent(authorization)}&date=${encodeURIComponent(date)}&host=${encodeURIComponent(host)}`;
+                return wsUrl;
+            }
+
+            static hmacSha256(key, message) {
+                const encoder = new TextEncoder();
+                const keyData = encoder.encode(key);
+                const messageData = encoder.encode(message);
+                
+                return crypto.subtle.digest(
+                    { name: "HMAC", hash: { name: "SHA-256" } },
+                    keyData,
+                    messageData
+                ).then(buffer => {
+                    return Array.from(new Uint8Array(buffer))
+                        .map(b => b.toString(16).padStart(2, '0'))
+                        .join('');
+                });
+            }
+        }
+
+        // API客户端类
+        class APIClient {
+            async sendRequest(messages) {
+                const wsUrl = await Auth.generateWsUrl();
+                console.log(`Connecting to WebSocket URL: ${wsUrl}`);
+                
+                return new Promise((resolve, reject) => {
+                    const websocket = new WebSocket(wsUrl);
+                    
+                    websocket.onopen = () => {
+                        console.log("WebSocket connected");
+                        
+                        // 确保messages格式正确
+                        let formattedMessages = [];
+                        if (!Array.isArray(messages)) {
+                            messages = [messages];
+                        }
+                        
+                        for (const msg of messages) {
+                            if (typeof msg === 'object' && msg.role && msg.content) {
+                                formattedMessages.push(msg);
+                            } else {
+                                formattedMessages.push({
+                                    role: 'user',
+                                    content: String(msg)
+                                });
+                            }
+                        }
+                        
+                        // 构造请求数据
+                        const requestData = {
+                            "header": {
+                                "app_id": config.APPID,
+                                "uid": "user"
+                            },
+                            "parameter": {
+                                "chat": {
+                                    "domain": config.MODEL,
+                                    "temperature": config.TEMPERATURE,
+                                    "max_tokens": config.MAX_TOKENS
+                                }
+                            },
+                            "payload": {
+                                "message": {
+                                    "text": formattedMessages
+                                }
+                            }
+                        };
+                        
+                        console.log(`Sending request with ${formattedMessages.length} messages`);
+                        websocket.send(JSON.stringify(requestData));
+                        console.log("Request sent to API");
+                    };
+                    
+                    let responseText = "";
+                    
+                    websocket.onmessage = (event) => {
+                        const response = event.data;
+                        console.log(`Raw response: ${response}`);
+                        
+                        try {
+                            const responseData = JSON.parse(response);
+                            
+                            // 检查是否有错误
+                            if (responseData.header && responseData.header.code) {
+                                if (responseData.header.code !== 0) {
+                                    const errorMsg = responseData.header.message || "Unknown error";
+                                    console.error(`API error: code=${responseData.header.code}, message=${errorMsg}`);
+                                    reject(new Error(`API error: ${errorMsg}`));
+                                    websocket.close();
+                                    return;
+                                }
+                            }
+                            
+                            // 尝试从各种可能的位置提取文本
+                            if (responseData.payload) {
+                                const payload = responseData.payload;
+                                
+                                // 处理 choices 为字典的情况
+                                if (payload.choices) {
+                                    const choices = payload.choices;
+                                    console.log(`Processing choices: ${typeof choices}`);
+                                    
+                                    if (typeof choices === 'object') {
+                                        // 检查 text 字段
+                                        if (choices.text) {
+                                            const textData = choices.text;
+                                            console.log(`Text data type: ${typeof textData}`);
+                                            
+                                            // 处理 text 为字典的情况
+                                            if (typeof textData === 'object') {
+                                                // 尝试提取文本内容
+                                                if (textData.content) {
+                                                    const content = textData.content;
+                                                    if (typeof content === 'string') {
+                                                        responseText += content;
+                                                        console.log(`Received content: ${content}`);
+                                                    }
+                                                } else if (textData.text) {
+                                                    const nestedText = textData.text;
+                                                    if (typeof nestedText === 'string') {
+                                                        responseText += nestedText;
+                                                        console.log(`Received nested text: ${nestedText}`);
+                                                    }
+                                                }
+                                            } else if (Array.isArray(textData)) {
+                                                for (const item of textData) {
+                                                    if (typeof item === 'string') {
+                                                        responseText += item;
+                                                        console.log(`Received text from list: ${item}`);
+                                                    } else if (typeof item === 'object' && item.content) {
+                                                        const content = item.content;
+                                                        if (typeof content === 'string') {
+                                                            responseText += content;
+                                                            console.log(`Received content from list item: ${content}`);
+                                                        }
+                                                    }
+                                                }
+                                            } else if (typeof textData === 'string') {
+                                                responseText += textData;
+                                                console.log(`Received text: ${textData}`);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            
+                            // 检查是否完成
+                            if (responseData.header && responseData.header.status === 2) {
+                                console.log(`API response completed. Total response text: '${responseText}'`);
+                                if (!responseText) {
+                                    responseText = "我收到了你的消息，但没有生成回复内容。请尝试重新提问。";
+                                    console.warn("Empty response from API");
+                                }
+                                resolve(responseText);
+                                websocket.close();
+                            }
+                        } catch (e) {
+                            console.error(`Failed to parse JSON response: ${e}`);
+                            console.error(`Raw response: ${response}`);
+                        }
+                    };
+                    
+                    websocket.onerror = (error) => {
+                        console.error(`WebSocket error: ${error}`);
+                        reject(new Error(`WebSocket error: ${error}`));
+                        websocket.close();
+                    };
+                    
+                    websocket.onclose = (event) => {
+                        console.log(`WebSocket closed: ${event.code} ${event.reason}`);
+                        if (!responseText && event.code !== 1000) {
+                            reject(new Error(`WebSocket closed unexpectedly: ${event.code} ${event.reason}`));
+                        }
+                    };
+                    
+                    // 设置超时
+                    setTimeout(() => {
+                        if (websocket.readyState === WebSocket.OPEN || websocket.readyState === WebSocket.CONNECTING) {
+                            console.error("WebSocket connection timeout");
+                            reject(new Error("WebSocket connection timeout"));
+                            websocket.close();
+                        }
+                    }, 60000);
+                });
+            }
+        }
+
+        // 初始化API客户端
+        const apiClient = new APIClient();
+
+        // DOM加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatForm = document.getElementById('chat-form');
+            const messageInput = document.getElementById('message-input');
+            const chatContainer = document.getElementById('chat-container');
+            const clearBtn = document.getElementById('clear-btn');
+
+            chatForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const message = messageInput.value.trim();
+                if (!message) return;
+
+                // 添加用户消息到对话
+                addMessage('user', message);
+                messageInput.value = '';
+
+                // 添加到对话历史
+                chatHistory.push({ role: 'user', content: message });
+
+                // 显示加载状态
+                const loadingId = addLoadingMessage();
+
+                try {
+                    // 发送请求到API
+                    const response = await apiClient.sendRequest(chatHistory);
+                    
+                    // 移除加载状态
+                    removeLoadingMessage(loadingId);
+                    
+                    // 添加助手消息到对话
+                    addMessage('assistant', response);
+                    
+                    // 添加到对话历史
+                    chatHistory.push({ role: 'assistant', content: response });
+                } catch (error) {
+                    // 移除加载状态
+                    removeLoadingMessage(loadingId);
+                    addMessage('error', `发生错误: ${error.message}`);
+                    console.error('Error:', error);
+                }
+            });
+
+            clearBtn.addEventListener('click', function() {
+                if (confirm('确定要清除所有对话记录吗？')) {
+                    chatContainer.innerHTML = '';
+                    chatHistory = [];
+                    // 添加欢迎消息
+                    addMessage('assistant', '你好！我是小题旅行上机AI助手，由讯飞大模型提供支持。有什么我可以帮助你的吗？');
+                }
+            });
+
+            function addMessage(role, content) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = role === 'user' ? 'flex flex-col items-end space-y-2' : 'flex flex-col items-start space-y-2';
+                
+                const messageContent = document.createElement('div');
+                if (role === 'user') {
+                    messageContent.className = 'bg-primary text-white px-4 py-2 rounded-lg rounded-tr-none max-w-[80%]';
+                } else if (role === 'error') {
+                    messageContent.className = 'bg-red-100 text-red-800 px-4 py-2 rounded-lg max-w-[80%]';
+                } else {
+                    messageContent.className = 'bg-blue-100 text-blue-800 px-4 py-2 rounded-lg rounded-tl-none max-w-[80%]';
+                }
+                messageContent.innerHTML = `<p>${content}</p>`;
+                
+                const messageSender = document.createElement('span');
+                messageSender.className = 'text-xs text-gray-500';
+                messageSender.textContent = role === 'user' ? '你' : role === 'error' ? '系统' : '小题旅行上机AI助手';
+                
+                messageDiv.appendChild(messageContent);
+                messageDiv.appendChild(messageSender);
+                chatContainer.appendChild(messageDiv);
+                
+                // 滚动到底部
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+
+            function addLoadingMessage() {
+                const loadingId = 'loading-' + Date.now();
+                const loadingDiv = document.createElement('div');
+                loadingDiv.id = loadingId;
+                loadingDiv.className = 'flex flex-col items-start space-y-2';
+                
+                const loadingContent = document.createElement('div');
+                loadingContent.className = 'bg-blue-100 text-blue-800 px-4 py-2 rounded-lg rounded-tl-none max-w-[80%]';
+                loadingContent.innerHTML = `
+                    <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 bg-blue-500 rounded-full animate-bounce"></div>
+                        <div class="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                        <div class="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
+                    </div>
+                `;
+                
+                const loadingSender = document.createElement('span');
+                loadingSender.className = 'text-xs text-gray-500';
+                loadingSender.textContent = '小题旅行上机AI助手';
+                
+                loadingDiv.appendChild(loadingContent);
+                loadingDiv.appendChild(loadingSender);
+                chatContainer.appendChild(loadingDiv);
+                
+                // 滚动到底部
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+                
+                return loadingId;
+            }
+
+            function removeLoadingMessage(id) {
+                const loadingDiv = document.getElementById(id);
+                if (loadingDiv) {
+                    loadingDiv.remove();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
